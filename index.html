@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>body{margin:0}</style>
+<title>Tri Ritmo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+/* Layout: coluna única de app de celular, cinco abas fixas embaixo; faixa tripla = natação, bike, corrida */
+:root{--bg:#eef3f5;--card:#fff;--fg:#0e2230;--mut:#566a77;--line:#d6e0e5;--accent:#0b5c75;--on:#fff;--swim:#2a78d6;--bike:#eb6834;--run:#1baf7a;--str:#7b8794;
+--disp:"Barlow Condensed","Arial Narrow",sans-serif;--body:"Barlow",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b141a;--card:#191919;--fg:#eaf1f4;--mut:#9fb0ba;--line:#313a40;--accent:#58c4dd;--on:#06222b;--swim:#3987e5;--bike:#d95926;--run:#199e70;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b141a;--card:#191919;--fg:#eaf1f4;--mut:#9fb0ba;--line:#313a40;--accent:#58c4dd;--on:#06222b;--swim:#3987e5;--bike:#d95926;--run:#199e70;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.45 var(--body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px 96px}
+main,header{max-width:560px;margin:0 auto}
+h1,h2,h3{font-family:var(--disp);margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:30px}h2{font-size:21px}h3{font-size:18px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.lanes{display:flex;gap:3px;width:78px;height:5px;margin-top:5px}.lanes i{flex:1;border-radius:3px}
+main{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
+.mut{color:var(--mut)}.small{font-size:13px}
+.num{font-family:var(--disp);font-weight:700;font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:8px 12px;cursor:pointer;font-weight:500}
+button.pri{background:var(--accent);border-color:var(--accent);color:var(--on)}
+button:disabled{opacity:.5;cursor:default}
+button[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:8px 10px;width:100%;min-width:0}
+label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mut)}label>*{color:var(--fg);font-size:15px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sess{display:grid;grid-template-columns:6px 1fr auto;gap:10px;align-items:center;text-align:left;width:100%;background:var(--card);padding:10px 12px 10px 8px}
+.sess>i{align-self:stretch;border-radius:4px}
+.sess.done b{color:var(--mut);text-decoration:line-through}
+.swim{background:var(--swim)}.bike{background:var(--bike)}.run{background:var(--run)}.str{background:var(--str)}.race{background:var(--accent)}
+.day{font-family:var(--disp);font-size:15px;color:var(--mut);margin-top:4px}
+.steps{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px}
+.bar{height:8px;border-radius:5px;background:var(--line);overflow:hidden}.bar>i{display:block;height:100%}
+.rings{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));z-index:5}
+nav button{border:0;background:none;color:var(--mut);padding:8px 0;font-family:var(--disp);font-size:16px;border-radius:8px}
+nav button[aria-current="page"]{color:var(--accent);box-shadow:inset 0 3px 0 var(--accent)}
+.msg{padding:10px 12px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;max-width:90%}
+.msg.user{align-self:flex-end;background:var(--accent);color:var(--on)}.msg.assistant{align-self:flex-start;background:var(--card);border:1px solid var(--line)}
+.note{border:1px dashed var(--accent);border-radius:12px;padding:10px 12px;font-size:14px}
+.legend{display:flex;gap:12px;font-size:13px;color:var(--mut);flex-wrap:wrap}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+svg{display:block;width:100%;height:auto}svg text{fill:var(--mut);font:11px var(--body)}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}td,th{padding:4px 6px;border-bottom:1px solid var(--line);text-align:right}td:first-child,th:first-child{text-align:left}
+.scroll{overflow-x:auto}
+summary{cursor:pointer;font-weight:500}
+</style>
+
+<header>
+  <div><h1>Tri Ritmo</h1><div class="lanes"><i class="swim"></i><i class="bike"></i><i class="run"></i></div></div>
+  <button id="btnPerfil" type="button">Meu perfil</button>
+</header>
+<main id="app" aria-live="polite"><p class="mut">Carregando seus dados…</p></main>
+<nav id="nav"></nav>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const dt=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d,12)};
+const add=(s,n)=>{const d=dt(s);d.setDate(d.getDate()+n);return iso(d)};
+const monday=s=>add(s,-((dt(s).getDay()+6)%7));
+const diff=(a,b)=>Math.round((dt(b)-dt(a))/864e5);
+const hoje=()=>iso(new Date());
+const fdata=s=>dt(s).toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"});
+const fdia=s=>dt(s).toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"short"});
+const mmss=s=>Math.floor(Math.round(s)/60)+":"+pad(Math.round(s)%60);
+const parseT=t=>{const m=String(t||"").trim().match(/^(\d{1,2}):([0-5]\d)$/);return m?+m[1]*60+ +m[2]:0};
+const r5=n=>Math.max(15,Math.round(n/5)*5);
+const num=v=>{const n=parseFloat(String(v).replace(",","."));return isFinite(n)?n:0};
+
+const DIST={sprint:{n:"Sprint",d:"750 m · 20 km · 5 km",min:8,peak:[40,35,50,90,50],taper:1},
+ olimpico:{n:"Olímpico",d:"1,5 km · 40 km · 10 km",min:12,peak:[55,45,65,135,75],taper:2},
+ meio:{n:"Meio (70.3)",d:"1,9 km · 90 km · 21,1 km",min:16,peak:[65,55,75,200,105],taper:2},
+ full:{n:"Longa distância (140.6)",d:"3,8 km · 180 km · 42,2 km",min:30,peak:[75,60,90,330,150],taper:3}};
+const SPORT={swim:"Natação",bike:"Bike",run:"Corrida",str:"Força",race:"Prova"};
+
+function defaults(){const t=hoje(),wd=dt(t).getDay();
+ return {nome:"",dist:"olimpico",prova:add(monday(t),20*7-1),nivel:"iniciante",dias:5,sexo:"m",idade:30,peso:72,altura:174,objetivo:"manter",css:"",ftp:"",pace:"",inicio:wd===0?add(t,1):monday(t),exemplo:true,
+ corrida:[{n:"Treino de tiro",v:6,u:"km"},{n:"Ritmo moderado",v:50,u:"min"},{n:"Ritmo livre",v:10,u:"km"},{n:"Longo em ritmo livre",v:16,u:"km"}]}}
+
+const S={profile:defaults(),logs:{},over:{},health:{},tests:[],food:{},water:{},feitas:{},strava:null};
+const DOCS={profile:["profile"],training:["logs","over"],body:["health","tests"],food:["food","water","feitas"],strava:["strava"]};
+let db=null,uid=null,sample=null,saveState="local";
+
+/* ---------- armazenamento ---------- */
+const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+function pack(doc){if(doc==="profile")return S.profile;const o={};for(const k of DOCS[doc])o[k]=S[k];return o}
+function unpack(doc,v){if(!v)return;if(doc==="profile")Object.assign(S.profile,v);else for(const k of DOCS[doc])if(v[k])S[k]=JSON.parse(JSON.stringify(v[k]))}
+const queue={},timers={};
+function save(doc){
+ if(doc==="food"){const lim=add(hoje(),-60);for(const k of ["food","water","feitas"])for(const d in S[k])if(d<lim)delete S[k][d]}
+ lsSet("tri:"+doc,pack(doc));
+ if(!db||!uid)return;
+ clearTimeout(timers[doc]);
+ timers[doc]=setTimeout(()=>{queue[doc]=(queue[doc]||Promise.resolve()).then(()=>db.doc("data/users/"+uid+"/"+doc).set(JSON.parse(JSON.stringify(pack(doc))))).catch(()=>{saveState="falhou";toast("Não consegui salvar na nuvem. Os dados ficaram neste aparelho.")})},600);
+}
+async function load(){
+ for(const d in DOCS)unpack(d,lsGet("tri:"+d));
+ if(!window.claude)return;
+ const timeout=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error("tempo")),ms))]);
+ try{
+  const [d,u]=await Promise.all([claude.use("db"),claude.use("user")]);
+  if(d&&u){const id=await u.id();if(id){
+    const snaps=await timeout(Promise.all(Object.keys(DOCS).map(k=>d.doc("data/users/"+id+"/"+k).get())),9000);
+    Object.keys(DOCS).forEach((k,i)=>{if(snaps[i].exists)unpack(k,snaps[i].data())});
+    db=d;uid=id;saveState="nuvem";}}
+ }catch(e){}
+}
+function toast(t){const el=document.createElement("div");el.className="note";el.setAttribute("role","status");el.textContent=t;
+ el.style.cssText="position:fixed;left:16px;right:16px;bottom:calc(80px + env(safe-area-inset-bottom,0px));background:var(--card);z-index:9;max-width:520px;margin:auto";
+ document.body.append(el);setTimeout(()=>el.remove(),3500)}
+
+/* ---------- plano ---------- */
+function planInfo(){
+ const p=S.profile,start=monday(p.inicio),total=Math.min(52,Math.max(1,Math.floor(diff(start,p.prova)/7)+1));
+ const taper=Math.min(DIST[p.dist].taper,total),peak=total>=10?2:0,rest=Math.max(0,total-taper-peak),base=Math.ceil(rest*.55);
+ return {start,total,taper,peak,base,build:rest-base};
+}
+function phaseOf(w,I){
+ if(w>=I.total-I.taper)return {n:"Polimento",f:w===I.total-1?.45:.65,key:"taper"};
+ if(w<I.base)return {n:"Base",f:.7+.15*(w/Math.max(1,I.base-1)),key:"base",rec:w%4===3};
+ if(w<I.base+I.build)return {n:"Construção",f:.85+.15*((w-I.base)/Math.max(1,I.build-1)),key:"build",rec:w%4===3};
+ return {n:"Pico",f:1,key:"peak"};
+}
+function steps(sport,kind,min){
+ const p=S.profile,css=parseT(p.css),pace=parseT(p.pace),ftp=num(p.ftp);
+ const sw=(off,rpe)=>css?mmss(css+off)+"/100 m":rpe;
+ const rn=(f,rpe)=>pace?mmss(pace*f)+"/km":rpe;
+ const bk=(a,b,rpe)=>ftp?Math.round(ftp*a)+"–"+Math.round(ftp*b)+" W":rpe;
+ const wu=Math.max(5,Math.round(min*.18/5)*5),cd=5,main=Math.max(8,min-wu-cd);
+ if(sport==="swim"){
+  const total=Math.max(800,Math.round(min*60/((css||135)+12)*100*.8/100)*100),m=total-500;
+  const n=Math.max(4,Math.floor(m/100));
+  return {km:total/1000,list:["Aquecimento: 300 m leve, alternando crawl e costas",
+   kind==="q"?n+" × 100 m forte em "+sw(0,"esforço 7/10")+", 20 s de descanso":
+   kind==="t"?"Técnica: 4 × 50 m (braço único, punho fechado), depois "+Math.max(2,Math.floor((m-200)/200))+" × 200 m em "+sw(10,"esforço 5/10"):
+   Math.max(2,Math.floor(m/300))+" × 300 m contínuo em "+sw(8,"esforço 5–6/10")+", 30 s de descanso",
+   "Soltura: 200 m bem leve"]}}
+ if(sport==="bike"){
+  const work=kind==="q"?Math.max(2,Math.floor(main/13)):0;
+  return {list:["Aquecimento: "+wu+" min progressivo",
+   kind==="q"?work+" × 10 min em "+bk(.86,.94,"esforço 7/10")+", 3 min leves entre séries":
+   main+" min contínuos em "+bk(.6,.75,"esforço 4–5/10 (dá para conversar)")+(kind==="long"?". Coma 40–80 g de carboidrato por hora se passar de 90 min":""),
+   "Soltura: "+cd+" min leve"]}}
+ if(sport==="run"){
+  const reps=Math.max(3,Math.floor(main/6));
+  return {list:["Aquecimento: "+wu+" min trote em "+rn(1.3,"esforço 3–4/10"),
+   kind==="q"?reps+" × 4 min em "+rn(1.0,"esforço 7–8/10")+", 2 min de trote":
+   kind==="brick"?main+" min logo após a bike, em "+rn(1.12,"esforço 6/10")+". Os primeiros minutos pesam: encurte a passada":
+   main+" min em "+rn(1.22,"esforço 4–5/10 (dá para conversar)"),
+   "Soltura: "+cd+" min caminhando ou trotando"]}}
+ return {list:["Mobilidade: 5 min (quadril, tornozelo, ombros)","3 × 10: agachamento, avanço, ponte de glúteo e remada com elástico","3 × 30 s: prancha frontal e lateral","Rotação externa de ombro com elástico, 3 × 15"]};
+}
+function mk(date,sport,kind,title,min){const s=steps(sport,kind,min);return {id:date+"_"+sport+"_"+kind,date,sport,kind,title,min,km:s.km,steps:s.list}}
+/* Corridas: definidas pelo treinador. Natação, bike e força: seguem as fases do app. */
+function corrida(date,i){
+ const c=S.profile.corrida[i],km=c.u==="km"?c.v:0,min=km?Math.round(km*(i===0?6.7:6.4)):c.v;
+ const passos=["Treinador: "+(km?km+" km":min+" min")+", "+c.n.toLowerCase()];
+ if(i===0)passos.push("Os tiros (quantidade, distância e pausa) são os que o treinador passar");
+ if(min>40)passos.push("Nutricionista: 1 carbogel após 40 minutos ou 10 km"+(km>=15?" e mais 1 com cafeína nos 5 km finais":""));
+ return {id:date+"_run_c"+(i+1),date,sport:"run",kind:"coach",title:(i+1)+"º treino: "+c.n,min,km:km||undefined,aprox:!!km,steps:passos};
+}
+function weekBase(w){
+ const I=planInfo(),p=S.profile,start=add(I.start,w*7),ph=phaseOf(w,I);
+ const lv={iniciante:.75,intermediario:1,avancado:1.15}[p.nivel];
+ const f=ph.f*(ph.rec?.7:1)*lv,[sw,,bq,bl]=DIST[p.dist].peak.map(m=>r5(m*f));
+ const hard=ph.key!=="base"&&!ph.rec,D=i=>add(start,i);
+ const out=[corrida(D(1),0),mk(D(1),"str","f","Fortalecimento",35),
+  corrida(D(2),1),mk(D(2),"swim",hard?"q":"t",hard?"Natação: séries no ritmo":"Natação: técnica",sw),
+  mk(D(3),"bike",hard?"q":"easy",hard?"Bike: tiros longos":"Bike base",bq),mk(D(3),"str","f","Fortalecimento",25),
+  corrida(D(4),2),mk(D(4),"swim","e","Natação: resistência",sw),
+  mk(D(5),"bike","long","Pedal longo",bl),
+  corrida(D(6),3)];
+ if(p.prova>=start&&p.prova<=D(6)){
+  const kept=out.filter(s=>diff(s.date,p.prova)>=2).map(s=>s.kind==="coach"?s:mk(s.date,s.sport,s.kind,s.title,r5(s.min*.8)));
+  kept.push({id:p.prova+"_race",date:p.prova,sport:"race",kind:"race",title:"Dia da prova: "+DIST[p.dist].n,min:0,steps:[DIST[p.dist].d,"Largue leve, não teste nada novo (comida, tênis, roupa)","Hidrate e coma carboidrato já a partir da bike"]});
+  return kept}
+ return out;
+}
+/* sessões da semana (segunda = chave), já com ajustes do usuário ou da IA */
+function sessionsIn(mon){
+ const I=planInfo(),end=add(mon,6),w=Math.floor(diff(I.start,mon)/7),all=[];
+ const apply=s=>{const o=S.over[s.id];if(!o)return s;const min=o.min||s.min;
+  const r=o.min&&o.min!==s.min&&s.kind!=="coach"?{...mk(s.date,s.sport,s.kind,s.title,min),id:s.id}:{...s};
+  return {...r,date:o.date||s.date,title:o.title||r.title,obs:o.obs,min}};
+ for(let k=Math.max(0,w-1);k<=Math.min(I.total-1,w+1);k++)for(const s of weekBase(k).map(apply))if(s.date>=mon&&s.date<=end)all.push(s);
+ return all.sort((a,b)=>a.date.localeCompare(b.date));
+}
+const onDay=d=>sessionsIn(monday(d)).filter(s=>s.date===d);
+function findSession(id){const o=S.over[id],d=(o&&o.date)||String(id).slice(0,10);if(!/^\d{4}-\d\d-\d\d$/.test(d))return null;return sessionsIn(monday(d)).find(s=>s.id===id)||null}
+const curWeek=()=>{const I=planInfo();return Math.min(I.total-1,Math.max(0,Math.floor(diff(I.start,hoje())/7)))};
+
+/* ---------- dieta: plano da nutricionista Juliana Rosa (CRN-3 23665), 02/12/2026 ---------- */
+function targets(date){const ss=onDay(date);return {ss,min:ss.reduce((a,s)=>a+s.min,0),water:3300}}
+const NUTRI=[
+ ["Café da manhã",["1 dose de whey chocolate com pimenta + 200 ml de iogurte kefir (caseiro)","1 fatia de pão integral + 2 ovos mexidos, ou 1 aveioca com requeijão, ricota ou cream cheese","1 fruta prática: 1 maçã","6 g de creatina (selo Creapure), todo dia"]],
+ ["Manhã",["Tomar água nesse intervalo","1 xícara de frutas coloridas picadas (comprar no trabalho)"]],
+ ["Almoço",["1 colher de servir de arroz, ou 1 pegada de macarrão, ou 2 batatas cozidas","150 g de carnes magras ou 2 filés de frango grelhado; salmão (100 g) 3 a 4 vezes na semana","Sobremesa: 2 fatias de abacaxi ou outra fruta cítrica (laranja, mexerica) ou melancia","Líquidos só 1 h após o término da refeição. Quando desejar doce: 1 colher de doce de leite"]],
+ ["Café da tarde",["1 fatia de pão integral + 2 ovos mexidos, ou 1 aveioca com requeijão, ricota ou cream cheese","1 dose de colágeno + ácido hialurônico (Dux ou Nutrify) em 200 ml ou numa garrafinha de água","Ou: 1 aveioca ou 1 fatia de pão integral com requeijão, geleia ou 2 ovos mexidos"]],
+ ["Pré-treino",["1 xícara de salada de frutas","Se tiver fome: 1 dose de whey Colflex (sabores com cafeína)","Corrida ou musculação: 1 dose de nitrato 30 min antes, ou 2 colheres de sopa de pó de beterraba em 200 ml de água 1 h antes","Durante a corrida: 1 carbogel após 40 min ou 10 km e 1 com cafeína nos 5 km finais"]],
+ ["Jantar",["2 filés de frango, ou 3 ovos, ou omelete, ou 1 aveioca com requeijão, ricota ou cream cheese","Sobremesa: 1 maçã ou laranja, ou frutas doces como ½ mamão ou 1 cacho de uva"]],
+ ["Sono (1 h antes de dormir)",["2 sachês de chá de camomila + ½ polpa de maracujá, ou 1 polpa de maracujá ou fruta, ou BlueCalm","Tomar água até 2 h antes de dormir, para não acordar à noite"]]];
+const GRUPOS=[
+ ["Pães e cereais","40 g de aveia integral, quinoa ou multigrãos · 1 escumadeira pequena de macarrão de arroz · 1 pão integral sem glúten · 3 biscoitos de arroz pequenos · 3 pães de queijo com sementes · 1 pedaço médio de bolo de frutas com farinha de aveia · 2 fatias de pão keto com linhaça. Aveioca: 1 ovo pequeno + 1 a 2 colheres de sopa de aveia"],
+ ["Frutas","2 fatias de abacaxi ou melão cantalupe · 1 banana média · 1 maçã ou pera grande · 1 colher de sopa de uva-passa · 1 cacho de uva (10 unidades) · 1 copo de suco natural de frutas vermelhas, sem açúcar se possível. Preferir a fruta in natura"],
+ ["Verduras","Mix de alfaces · rúcula, acelga ou almeirão com frutas e tomate-cereja · espinafre com linhaça dourada · folhas de beterraba · PANCs refogadas · folhas de mostarda"],
+ ["Legumes (à vontade, menos batatas e raízes)","Grelhados ou no vapor · beterraba ralada ou suco 2 h antes da corrida · cenoura, chuchu, cebola e vagem · abóbora · abobrinha · couve-flor e brócolis · alcachofra"],
+ ["Leite e substitutos","1 fatia de queijo magro · 200 ml de iogurte grego light · 200 ml de bebida vegetal · 1 colher de sopa de tahine em 200 ml de água · 1 dose de proteína vegetal"],
+ ["Carnes e ovos","150 g de patinho moído com legumes · 1 escumadeira grande de frango desfiado · 1 filé de peito de frango (150 g) · 2 ovos médios · 4 ovos de codorna"],
+ ["Leguminosas e sementes","3 colheres de sopa ou 40 g de milho, homus, quinoa ou germinados · 3 colheres de sopa de semente de girassol ou abóbora · 6 castanhas ou nozes · 200 ml de bebida vegetal"],
+ ["Temperos e gorduras","Azeite no mínimo possível · ervas frescas e secas · babaganoush · homus · pasta de tahine. Preferir grelhados, assados e cozidos. Evitar alho e cebola crus"],
+ ["Doces","½ maracujá · 4 fatias de fruta desidratada · 1 colher de sopa de geleia 100% fruta · 1 bola ou picolé de frutas ou whey · 1 bolacha recheada · 1 bombom ou quadradinho 70% cacau · 1 taça pequena de açaí com granola · 2 bolas de sorbet de banana e frutas vermelhas · gelatina"]];
+const FOODS=[["Arroz, 150 g",195,4,42,0],["Feijão, 100 g",77,5,14,1],["Frango grelhado, 120 g",190,37,0,4],["Ovo cozido, 1",72,6,0,5],["Pão integral, 2 fatias",140,6,24,2],["Banana, 1",90,1,23,0],["Aveia, 40 g",150,6,26,3],["Iogurte natural, 170 g",110,7,9,5],["Macarrão cozido, 200 g",315,11,62,2],["Batata-doce, 200 g",155,2,36,0],["Carne magra, 120 g",250,38,0,10],["Whey, 1 dose",120,24,3,2],["Gel de carboidrato, 1",100,0,25,0],["Isotônico, 500 ml",120,0,30,0]];
+
+/* ---------- componentes ---------- */
+function ring(v,max,color,label,txt){const r=34,c=2*Math.PI*r,f=max?Math.min(1,v/max):0;
+ return `<div style="text-align:center;flex:1;min-width:88px"><svg viewBox="0 0 80 80" style="max-width:92px;margin:auto" role="img" aria-label="${esc(label)}: ${esc(txt)}"><circle cx="40" cy="40" r="${r}" fill="none" stroke="var(--line)" stroke-width="8"/>${f?`<circle cx="40" cy="40" r="${r}" fill="none" stroke="${color}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${f*c} ${c}" transform="rotate(-90 40 40)"/>`:""}<text x="40" y="46" text-anchor="middle" style="font:700 19px var(--disp);fill:var(--fg)">${Math.round(f*100)}%</text></svg><div>${esc(label)}</div><div class="small mut num">${esc(txt)}</div></div>`}
+function card(s){const l=S.logs[s.id];
+ return `<button type="button" class="sess ${l?"done":""}" data-a="open" data-id="${esc(s.id)}"><i class="${s.sport}"></i><span><b>${esc(s.title)}</b><br><span class="small mut">${SPORT[s.sport]}${s.min?" · "+(s.aprox?"≈ ":"")+s.min+" min":""}${s.km?" · "+s.km.toFixed(1).replace(".",",")+" km":""}${s.obs?" · ajustado":""}</span></span><span class="small mut">${l?"Feito ✓":"Ver"}</span></button>`}
+const eaten=d=>(S.food[d]||[]).reduce((a,f)=>({kcal:a.kcal+f.kcal,prot:a.prot+f.p,carb:a.carb+f.c,fat:a.fat+f.g}),{kcal:0,prot:0,carb:0,fat:0});
+
+/* ---------- telas ---------- */
+let tab="hoje",weekSel=null,openId=null,chartMode="plan",ajustes=[];
+const TABS=[["hoje","Hoje"],["plano","Plano"],["dieta","Dieta"],["evolucao","Evolução"],["coach","Coach IA"]];
+
+function vHoje(){
+ const p=S.profile,t=hoje(),T=targets(t),nm=(S.feitas[t]||[]).length,done=T.ss.reduce((a,s)=>a+(S.logs[s.id]?S.logs[s.id].min:0),0);
+ const I=planInfo(),w=curWeek(),days=diff(t,p.prova),wk=sessionsIn(add(I.start,w*7));
+ let next=null;for(let i=1;i<15&&!next;i++)next=onDay(add(t,i))[0];
+ const by=["swim","bike","run"].map(k=>{const pl=wk.filter(s=>s.sport===k).reduce((a,s)=>a+s.min,0),fe=wk.filter(s=>s.sport===k&&S.logs[s.id]).reduce((a,s)=>a+S.logs[s.id].min,0);
+  return `<div><div class="row between small"><span>${SPORT[k]}</span><span class="mut num">${fe} de ${pl} min</span></div><div class="bar"><i class="${k}" style="width:${pl?Math.min(100,fe/pl*100):0}%"></i></div></div>`}).join("");
+ return `${p.exemplo?`<div class="note"><b>Este é um perfil de exemplo.</b> Informe sua prova, seu peso e seus ritmos para o plano e a dieta ficarem do seu jeito.<div style="margin-top:8px"><button class="pri" type="button" data-a="perfil">Configurar meu perfil</button></div></div>`:""}
+ <section class="card"><div class="row between"><div><div class="small mut">${DIST[p.dist].n} em ${fdata(p.prova)}</div><h2>${days>0?`<span class="num" style="font-size:44px">${days}</span> dias para a prova`:days===0?"É hoje. Boa prova!":"Prova concluída. Escolha a próxima no perfil."}</h2></div></div>
+ <div class="small mut">Semana ${w+1} de ${I.total} · ${phaseOf(w,I).n}${phaseOf(w,I).rec?" (recuperação)":""}</div></section>
+ <section class="card"><h2>Seu dia</h2><div class="rings">${ring(done,T.min,"var(--accent)","Treino",done+"/"+T.min+" min")}${ring(nm,NUTRI.length,"var(--bike)","Refeições",nm+" de "+NUTRI.length)}${ring(S.water[t]||0,T.water,"var(--swim)","Água",h1((S.water[t]||0)/1000)+"/"+h1(T.water/1000)+" L")}</div>
+ <div class="row"><button type="button" data-a="water" data-v="250">+ 250 ml de água</button><button type="button" data-a="water" data-v="500">+ 500 ml</button></div></section>
+ <h2>Treino de hoje</h2>${T.ss.length?T.ss.map(card).join(""):`<div class="card">Hoje é descanso.${next?`<div class="small mut">Próximo: ${esc(fdia(next.date))}</div>${card(next)}`:""}</div>`}
+ <section class="card"><h2>Semana</h2>${by}</section>`;
+}
+function vDetalhe(){
+ const s=findSession(openId);if(!s){openId=null;return vPlano()}
+ const l=S.logs[s.id];
+ return `<div><button type="button" data-a="back">← Voltar</button></div>
+ <section class="card"><div class="row"><i class="${s.sport}" style="width:26px;height:6px;border-radius:4px"></i><span class="small mut">${SPORT[s.sport]} · ${esc(fdia(s.date))}</span></div>
+ <h2>${esc(s.title)}</h2>${s.min?`<div class="num" style="font-size:34px">${s.min} min</div>`:""}${s.obs?`<div class="note">${esc(s.obs)}</div>`:""}
+ <ol class="steps">${s.steps.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></section>
+ ${s.sport==="race"?"":`<form class="card" data-f="log"><h3>${l?"Treino registrado":"Registrar treino"}</h3>
+ <div class="grid3"><label>Minutos<input name="min" id="lmin" type="number" min="1" max="900" required value="${l?l.min:s.min}"></label>
+ <label>Distância (km)<input name="km" id="lkm" inputmode="decimal" value="${l&&l.km?l.km:s.km?s.km.toFixed(1):""}"></label>
+ <label>Esforço 1–10<input name="rpe" id="lrpe" type="number" min="1" max="10" value="${l?l.rpe:5}"></label></div>
+ <div class="row"><button class="pri">${l?"Atualizar":"Concluir treino"}</button>${l?`<button type="button" data-a="unlog">Desfazer</button>`:""}</div></form>
+ <button type="button" data-a="askAbout">Perguntar ao Coach IA sobre este treino</button>`}`;
+}
+function vPlano(){
+ const I=planInfo();if(weekSel===null||weekSel>=I.total)weekSel=curWeek();
+ const mon=add(I.start,weekSel*7),ss=sessionsIn(mon),ph=phaseOf(weekSel,I),tot=ss.reduce((a,s)=>a+s.min,0);
+ let h=`${I.total<DIST[S.profile.dist].min?`<div class="note">Faltam só ${I.total} semanas. Para ${DIST[S.profile.dist].n}, o ideal são pelo menos ${DIST[S.profile.dist].min}. Converse com um treinador ou considere uma distância menor.</div>`:""}
+ <section class="card"><div class="row between"><button type="button" data-a="week" data-v="-1" ${weekSel===0?"disabled":""} aria-label="Semana anterior">←</button>
+ <div style="text-align:center"><h2>Semana ${weekSel+1} de ${I.total}</h2><div class="small mut">${fdata(mon)} a ${fdata(add(mon,6))} · ${ph.n}${ph.rec?" · recuperação":""} · ${(tot/60).toFixed(1).replace(".",",")} h</div></div>
+ <button type="button" data-a="week" data-v="1" ${weekSel===I.total-1?"disabled":""} aria-label="Próxima semana">→</button></div></section>`;
+ for(let i=0;i<7;i++){const d=add(mon,i),l=ss.filter(s=>s.date===d);h+=`<div class="day">${esc(fdia(d))}${d===hoje()?" · hoje":""}</div>`+(l.length?l.map(card).join(""):`<div class="small mut">Descanso</div>`)}
+ return h+`<form class="card" data-f="coach"><h3>Corridas do treinador</h3><div class="small mut">Quando ele mandar treinos novos, atualize aqui. Valem para todas as semanas ainda não registradas.</div>${S.profile.corrida.map((c,i)=>`<div style="display:grid;grid-template-columns:minmax(0,1fr) 64px 76px;gap:6px"><input name="n${i}" id="cn${i}" value="${esc(c.n)}" maxlength="40" required aria-label="Nome do ${i+1}º treino"><input name="v${i}" id="cv${i}" inputmode="decimal" value="${c.v}" required aria-label="Quantidade"><select name="u${i}" id="cu${i}" aria-label="Unidade"><option ${c.u==="km"?"selected":""}>km</option><option ${c.u==="min"?"selected":""}>min</option></select></div>`).join("")}<button class="pri">Salvar corridas</button></form>`;
+}
+function vDieta(){
+ const t=hoje(),ok=S.feitas[t]||[],E=eaten(t),W=S.water[t]||0;
+ return `<section class="card"><h2>Plano da nutricionista</h2><div class="small mut">Juliana Rosa · CRN-3 23665 · 02/12/2026</div>
+ <div>Ao acordar: 1 copo de água (200 ml) + respiração quadrada (4 ciclos).</div>
+ ${NUTRI.map(([n,itens],i)=>`<div style="border-top:1px solid var(--line);padding-top:8px"><div class="row between" style="flex-wrap:nowrap"><h3>${n}</h3><button type="button" data-a="meal" data-v="${i}" aria-pressed="${ok.includes(i)}">${ok.includes(i)?"Feito ✓":"Marcar"}</button></div><ul class="steps small">${itens.map(x=>`<li>${x}</li>`).join("")}</ul></div>`).join("")}</section>
+ <section class="card"><h2>Água</h2><div>Meta: 3,3 a 4,4 litros por dia, contando as águas saborizadas.</div><div class="num" style="font-size:30px">${h1(W/1000)} L hoje</div><div class="row"><button type="button" data-a="water" data-v="200">+ 200 ml</button><button type="button" data-a="water" data-v="500">+ 500 ml</button></div></section>
+ <section class="card"><h2>Substituições</h2>${GRUPOS.map(([n,x])=>`<details><summary>${n}</summary><div class="small">${x}</div></details>`).join("")}
+ <div class="small mut">Até 2 vezes na semana, 1 refeição ou sobremesa mais calórica no dia.</div></section>
+ <section class="card"><h2>Comi fora do plano</h2>
+ ${sample?`<form data-f="aiFood" class="row" style="flex-wrap:nowrap"><input name="txt" id="aitxt" placeholder="Ex.: 1 fatia de pizza" required maxlength="400"><button class="pri">Anotar com IA</button></form><div class="small mut">Os valores da IA são estimativas.</div>`:""}
+ <form data-f="quick" class="row" style="flex-wrap:nowrap"><select name="i" id="qsel" aria-label="Alimento">${FOODS.map((x,i)=>`<option value="${i}">${x[0]}</option>`).join("")}</select><button>Adicionar</button></form>
+ ${(S.food[t]||[]).map((x,i)=>`<div class="row between small" style="flex-wrap:nowrap"><span style="min-width:0">${esc(x.n)} <span class="mut num">${x.kcal} kcal</span></span><button type="button" data-a="delFood" data-v="${i}" aria-label="Remover">×</button></div>`).join("")}
+ ${E.kcal?`<div class="small mut">Total anotado: ${E.kcal} kcal</div>`:""}</section>`;
+}
+function weeksData(){
+ const I=planInfo(),c=curWeek(),out=[];
+ const from=chartMode==="plan"?Math.max(0,Math.min(c-3,I.total-12)):Math.max(0,c-11),to=chartMode==="plan"?Math.min(I.total,from+12):c+1;
+ for(let w=from;w<to;w++){const mon=add(I.start,w*7),v={swim:0,bike:0,run:0};
+  if(chartMode==="plan"){for(const s of sessionsIn(mon))if(s.sport in v)v[s.sport]+=s.min/60}
+  else for(const id in S.logs){const l=S.logs[id];if(l.date>=mon&&l.date<=add(mon,6)&&l.sport in v)v[l.sport]+=l.min/60}
+  out.push({w:w+1,mon,v,cur:w===c})}
+ return out;
+}
+const h1=n=>n.toFixed(1).replace(".",",");
+function chartVol(){
+ const D=weeksData(),W=340,H=170,L=28,B=22,max=Math.max(2,Math.ceil(Math.max(...D.map(d=>d.v.swim+d.v.bike+d.v.run))/2)*2),y=v=>H-B-v/max*(H-B-8),sl=(W-L)/12,bw=Math.min(20,sl-6);
+ let g="";for(const v of [0,max/2,max])g+=`<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-5}" y="${y(v)+4}" text-anchor="end">${v}h</text>`;
+ D.forEach((d,i)=>{const x=L+i*sl+(sl-bw)/2;let acc=0;const tip=`Semana ${d.w} (${fdata(d.mon)}): natação ${h1(d.v.swim)} h, bike ${h1(d.v.bike)} h, corrida ${h1(d.v.run)} h`;
+  for(const k of ["swim","bike","run"]){const v=d.v[k];if(!v)continue;const top=y(acc+v),hh=y(acc)-top;g+=`<rect x="${x}" y="${top}" width="${bw}" height="${Math.max(1,hh-2)}" rx="2" fill="var(--${k})"/>`;acc+=v}
+  g+=`<text x="${x+bw/2}" y="${H-7}" text-anchor="middle" style="${d.cur?"fill:var(--fg);font-weight:700":""}">${d.w}</text><rect data-tip="${esc(tip)}" x="${L+i*sl}" y="0" width="${sl}" height="${H}" fill="transparent"><title>${esc(tip)}</title></rect>`});
+ return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Horas por semana e modalidade">${g}</svg><div id="tip" class="small mut">Toque numa barra para ver os detalhes. Eixo inferior: semana do plano.</div>
+ <details><summary>Ver em tabela</summary><div class="scroll"><table><tr><th>Semana</th><th>Natação</th><th>Bike</th><th>Corrida</th></tr>${D.map(d=>`<tr><td>${d.w} · ${fdata(d.mon)}</td><td>${h1(d.v.swim)} h</td><td>${h1(d.v.bike)} h</td><td>${h1(d.v.run)} h</td></tr>`).join("")}</table></div></details>`;
+}
+function line(key,label,unit){
+ const pts=Object.keys(S.health).sort().filter(d=>S.health[d][key]).slice(-30).map(d=>[d,S.health[d][key]]);
+ if(!pts.length)return `<div><b>${label}</b><div class="small mut">Sem registros. Anote acima para ver a curva.</div></div>`;
+ const vs=pts.map(p=>p[1]),lo=Math.min(...vs),hi=Math.max(...vs),span=hi-lo||1,W=340,H=70,t0=pts[0][0],tn=Math.max(1,diff(t0,pts[pts.length-1][0]));
+ const xy=pts.map(([d,v])=>[6+diff(t0,d)/tn*(W-12),H-10-(v-lo)/span*(H-22)]);
+ const last=xy[xy.length-1],f=v=>String(v).replace(".",",");
+ return `<div><div class="row between"><b>${label}</b><span class="num" style="font-size:22px">${f(vs[vs.length-1])} ${unit}</span></div>
+ <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}"><polyline points="${xy.map(p=>p.join(",")).join(" ")}" fill="none" stroke="var(--accent)" stroke-width="2"/>${xy.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="var(--accent)"><title>${fdata(pts[i][0])}: ${f(vs[i])} ${unit}</title></circle>`).join("")}<circle cx="${last[0]}" cy="${last[1]}" r="6" fill="none" stroke="var(--accent)"/></svg>
+ <div class="row between small mut"><span>${fdata(t0)}</span><span>mín. ${f(lo)} · máx. ${f(hi)}</span><span>${fdata(pts[pts.length-1][0])}</span></div></div>`;
+}
+function vEvolucao(){
+ const L=Object.values(S.logs),km=k=>L.filter(l=>l.sport===k).reduce((a,l)=>a+(l.km||0),0);
+ const h=S.health[hoje()]||{};
+ return `${vStrava()}<section class="card"><h2>Total registrado</h2><div class="grid3">${["swim","bike","run"].map(k=>`<div><i class="${k}" style="display:block;width:22px;height:5px;border-radius:3px"></i><div class="num" style="font-size:28px">${h1(km(k))}</div><div class="small mut">km · ${SPORT[k]}</div></div>`).join("")}</div></section>
+ <section class="card"><div class="row between"><h2>Horas por semana</h2><div class="row"><button type="button" data-a="mode" data-v="plan" aria-pressed="${chartMode==="plan"}">Planejado</button><button type="button" data-a="mode" data-v="done" aria-pressed="${chartMode==="done"}">Feito</button></div></div>
+ <div class="legend"><span><i class="swim"></i>Natação</span><span><i class="bike"></i>Bike</span><span><i class="run"></i>Corrida</span></div>${chartVol()}</section>
+ <section class="card"><h2>Corpo e recuperação</h2><form data-f="health"><div class="grid3"><label>Peso (kg)<input name="peso" id="hp" inputmode="decimal" value="${h.peso||""}"></label><label>FC repouso<input name="fc" id="hf" inputmode="numeric" value="${h.fc||""}"></label><label>Sono (h)<input name="sono" id="hs" inputmode="decimal" value="${h.sono||""}"></label></div><button class="pri" style="margin-top:8px">Salvar de hoje</button></form>
+ ${line("peso","Peso","kg")}${line("fc","FC de repouso","bpm")}${line("sono","Sono","h")}</section>
+ <section class="card"><h2>Testes de ritmo</h2><div class="small mut">Um novo teste atualiza as zonas de todos os treinos.</div>
+ <form data-f="test" class="grid3"><select name="k" id="tk" aria-label="Tipo de teste"><option value="css">Natação /100 m</option><option value="ftp">FTP (watts)</option><option value="pace">Corrida /km</option></select><input name="v" id="tv" placeholder="1:55 ou 210" required aria-label="Resultado"><button>Salvar teste</button></form>
+ ${S.tests.slice().reverse().slice(0,8).map(t=>`<div class="row between small"><span>${fdata(t.d)} · ${{css:"Natação (CSS)",ftp:"Bike (FTP)",pace:"Corrida (limiar)"}[t.k]||""}</span><span class="num">${esc(t.v)}${t.k==="ftp"?" W":""}</span></div>`).join("")}</section>`;
+}
+function vPerfil(){
+ const p=S.profile,sel=(n,l,opts)=>`<label>${l}<select name="${n}" id="p_${n}">${opts.map(([v,t])=>`<option value="${v}" ${String(p[n])===String(v)?"selected":""}>${t}</option>`).join("")}</select></label>`;
+ const inp=(n,l,extra="")=>`<label>${l}<input name="${n}" id="p_${n}" value="${esc(p[n])}" ${extra}></label>`;
+ return `<form class="card" data-f="perfil"><h2>Meu perfil</h2>${inp("nome","Nome",'maxlength="40"')}
+ ${sel("dist","Distância da prova",Object.entries(DIST).map(([k,v])=>[k,v.n+" ("+v.d+")"]))}
+ <div class="grid2">${inp("prova","Data da prova",'type="date" required min="'+hoje()+'"')}${sel("nivel","Nível",[["iniciante","Iniciante"],["intermediario","Intermediário"],["avancado","Avançado"]])}
+  ${sel("sexo","Sexo (cálculo de energia)",[["m","Masculino"],["f","Feminino"]])}${inp("idade","Idade",'type="number" min="14" max="90" required')}
+ ${inp("peso","Peso (kg)",'type="number" step="0.1" min="35" max="200" required')}${inp("altura","Altura (cm)",'type="number" min="130" max="220" required')}</div>
+ <h3>Ritmos (opcional)</h3><div class="small mut">Em branco, os treinos usam esforço de 1 a 10.</div>
+ <div class="grid3">${inp("css","Natação /100 m",'placeholder="2:05" pattern="\\d{1,2}:[0-5]\\d"')}${inp("ftp","FTP (watts)",'type="number" min="50" max="500"')}${inp("pace","Corrida /km",'placeholder="5:40" pattern="\\d{1,2}:[0-5]\\d"')}</div>
+ <button class="pri">Salvar e montar meu plano</button>
+ <div class="small mut">${saveState==="nuvem"?"Seus dados ficam salvos na sua conta e só você os vê.":"Seus dados ficam salvos apenas neste navegador."}</div></form>`;
+}
+
+/* ---------- agente Strava ---------- */
+let syncing=false,syncMsg="",planTxt="",planBusy=false,hasMcp=!!window.claude;
+const SMAP={Run:"run",TrailRun:"run",VirtualRun:"run",Ride:"bike",VirtualRide:"bike",MountainBikeRide:"bike",GravelRide:"bike",Swim:"swim",WeightTraining:"str",Workout:"str"};
+async function syncStrava(){
+ if(syncing)return;syncing=true;syncMsg="";render();
+ try{
+  const mcp=await claude.use("mcp");if(!mcp){hasMcp=false;throw {code:"not_granted"}}
+  const get=async(t,i)=>(await mcp.callTool("Strava",t,i,{cache:{refresh:true}})).payload;
+  const L=await get("list_activities",{first:100,use_preferred_units:true});
+  if(!L||!Array.isArray(L.activities))throw {code:"formato"};
+  const mi=L.value_units&&L.value_units.distance==="mi"?1.60934:1;
+  const acts=L.activities.map(a=>({d:String(a.start_local).slice(0,10),s:SMAP[a.sport_type]||"outro",km:Math.round(num(a.summary?.distance)*mi*100)/100,min:Math.round(num(a.summary?.moving_time)/60)}));
+  let best={},ftp=0,ftpEst=false;
+  try{const B=await get("get_athlete_best_efforts",{});for(const e of B.efforts||[])if(e.sport==="Run")best[e.best_effort_type]=num(e.value)}catch(e){}
+  try{const Z=await get("get_athlete_zones",{});ftp=Math.round(num(Z.ftp));ftpEst=!!Z.ftp_is_estimated}catch(e){}
+  S.strava={quando:hoje(),acts,best,ftp,ftpEst,mais:!!L.has_next_page};save("strava");markFromStrava();planTxt="";
+ }catch(e){
+  syncMsg={server_not_connected:"Conecte o Strava em Configurações → Conectores no Claude e tente de novo.",needs_reauth:"Reconecte o Strava em Configurações → Conectores no Claude.",not_granted:"O acesso ao Strava não está disponível nesta visualização.",not_in_manifest:"O acesso ao Strava não foi autorizado nesta visita.",approval_required:"Autorize o acesso ao Strava quando o Claude perguntar e tente de novo.",tool_error:"O Strava recusou o pedido. Confira se sua assinatura está ativa."}[e&&e.code]||"Não consegui ler o Strava agora. Tente de novo em instantes.";
+ }
+ syncing=false;render();
+}
+/* marca como feitos os treinos do plano que aparecem no Strava no mesmo dia */
+function markFromStrava(){
+ let n=0;for(const a of S.strava.acts){if(a.d<planInfo().start)continue;
+  const s=onDay(a.d).find(x=>x.sport===a.s&&!S.logs[x.id]);
+  if(s&&a.min>0&&!Object.values(S.logs).some(l=>l.date===a.d&&l.sport===a.s)){S.logs[s.id]={date:a.d,sport:a.s,title:s.title,min:a.min,km:a.s==="str"?0:a.km,rpe:5};n++}}
+ if(n)save("training");
+}
+function resumo(){
+ const X=S.strava,t=hoje(),r={};
+ for(const k of ["swim","bike","run","str"]){const a=X.acts.filter(x=>x.s===k&&diff(x.d,t)<56&&diff(x.d,t)>=0),b=X.acts.filter(x=>x.s===k&&diff(x.d,t)>=56&&diff(x.d,t)<112);
+  r[k]={n:a.length,h:a.reduce((v,x)=>v+x.min,0)/60,km:a.reduce((v,x)=>v+x.km,0),longo:Math.max(0,...a.map(x=>x.km)),hAntes:b.reduce((v,x)=>v+x.min,0)/60}}
+ return r;
+}
+function diagnostico(){
+ const r=resumo(),F=[],f=[],weeks=new Set(S.strava.acts.filter(x=>diff(x.d,hoje())<56).map(x=>monday(x.d))).size;
+ if(weeks>=7)F.push("Regularidade: treinou em "+Math.min(8,weeks)+" das últimas 8 semanas");else f.push("Regularidade: só "+weeks+" das últimas 8 semanas com treino");
+ if(r.run.n>=16)F.push("Corrida frequente: "+r.run.n+" treinos, maior com "+h1(r.run.longo)+" km");else f.push("Corrida: menos de 2 treinos por semana");
+ if(r.run.hAntes>0&&r.run.h>r.run.hAntes*1.4)f.push("Volume de corrida subiu rápido ("+h1(r.run.hAntes)+" h para "+h1(r.run.h)+" h em blocos de 8 semanas). Segure para evitar lesão");
+ if(r.bike.longo>=60)F.push("Resistência na bike: pedal de até "+h1(r.bike.longo)+" km");
+ if(r.bike.n<12)f.push("Bike: "+r.bike.n+" pedais em 8 semanas. Busque 2 por semana");
+ if(r.swim.n<12)f.push("Natação: só "+r.swim.n+" treinos em 8 semanas. É a prioridade");else F.push("Natação regular: "+r.swim.n+" treinos");
+ if(r.str.n<12)f.push("Força: "+r.str.n+" sessões em 8 semanas. O ideal são 2 por semana");else F.push("Força em dia: "+r.str.n+" sessões");
+ return {F,f,r};
+}
+const paceLimiar=()=>{const b=S.strava.best;return b.Fastest10k?b.Fastest10k/10*.99:b.Fastest5k?b.Fastest5k/5*1.05:0};
+function vStrava(){
+ const X=S.strava,btn=`<button type="button" class="pri" data-a="sync" ${syncing||!hasMcp?"disabled":""}>${syncing?"Lendo o Strava…":X?"Sincronizar de novo":"Sincronizar Strava"}</button>`;
+ const err=(syncMsg?`<div class="note">${esc(syncMsg)}</div>`:"")+(hasMcp?"":`<div class="small mut">Abra o app dentro do Claude para usar o Strava.</div>`);
+ if(!X)return `<section class="card"><h2>Agente Strava</h2><div>Lê seus treinos (somente leitura), aponta pontos fortes e fracos e monta um plano de evolução.</div><div>${btn}</div>${err}</section>`;
+ const D=diagnostico(),r=D.r,li=a=>a.length?`<ul class="steps">${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:`<div class="small mut">Nada a destacar.</div>`,pl=paceLimiar();
+ return `<section class="card"><h2>Agente Strava</h2><div class="small mut">Atualizado em ${fdata(X.quando)} · últimas 8 semanas${X.mais?" · lidas as 100 atividades mais recentes":""}</div>
+ <div class="grid3">${["swim","bike","run"].map(k=>`<div><i class="${k}" style="display:block;width:22px;height:5px;border-radius:3px"></i><div class="num" style="font-size:26px">${h1(r[k].h)} h</div><div class="small mut">${SPORT[k]} · ${r[k].n}×</div></div>`).join("")}</div>
+ <h3>Pontos fortes</h3>${li(D.F)}<h3>Pontos a melhorar</h3>${li(D.f)}
+ <div class="row">${btn}${sample?`<button type="button" data-a="aiPlan" ${planBusy?"disabled":""}>${planBusy?"Montando…":"Plano de evolução com IA"}</button>`:""}</div>
+ ${pl||X.ftp?`<div><button type="button" data-a="useStrava">Usar nos treinos: ${[pl?"corrida "+mmss(pl)+"/km":"",X.ftp?"FTP "+X.ftp+" W"+(X.ftpEst?" (estimado)":""):""].filter(Boolean).join(", ")}</button></div>`:""}
+ ${err}${planTxt?`<div id="planTxt" style="white-space:pre-wrap">${esc(planTxt)}</div>`:""}</section>`;
+}
+async function aiPlan(){
+ planBusy=true;planTxt="Pensando…";render();
+ try{const r=await sample("Você é treinador de triathlon. Em português do Brasil, texto simples sem markdown, até 350 palavras: aponte os pontos fortes e fracos do atleta e monte um plano de evolução de 12 semanas em 3 blocos, com semana tipo e metas mensuráveis. Não invente dados; diga o que falta. Não aumente o volume mais de cerca de 10% por semana.\nHoje: "+hoje()+". Perfil no app"+(S.profile.exemplo?" (de exemplo, ignore)":": "+JSON.stringify(S.profile))+"\nResumo Strava (8 semanas; km, horas): "+JSON.stringify(resumo())+"\nMelhores tempos de corrida (segundos): "+JSON.stringify(S.strava.best)+"\nFTP: "+(S.strava.ftp||"sem dado")+(S.strava.ftpEst?" (estimado)":""),{cache:false,onText:({text})=>{planTxt=text;const el=$("#planTxt");if(el)el.textContent=text}});planTxt=r.text}
+ catch(e){planTxt="Não consegui montar o plano agora. Tente de novo."}
+ planBusy=false;render();
+}
+
+/* ---------- coach IA ---------- */
+let chat=lsGet("tri:chat")||[],busy=false,ctl=null,draft="";
+function contexto(){
+ const p=S.profile,t=hoje(),I=planInfo(),w=curWeek(),T=targets(t);
+ const sem=sessionsIn(add(I.start,w*7)).map(s=>({id:s.id,data:s.date,titulo:s.title,min:s.min,feito:S.logs[s.id]||false}));
+ const recentes=Object.values(S.logs).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10);
+ const saude=Object.keys(S.health).sort().slice(-7).map(d=>({data:d,...S.health[d]}));
+ return `Você é o treinador de triathlon do app Tri Ritmo e também orienta alimentação esportiva e evolução. Responda em português do Brasil, direto e curto (até uns 150 palavras, salvo pedido), em texto simples sem markdown.
+Regras: baseie-se nos dados abaixo e diga quando faltar dado. Dor no peito, desmaio, falta de ar anormal ou dor persistente: mande parar e procurar médico. Não proponha dietas extremas, jejuns ou déficit agressivo; para casos clínicos indique nutricionista. Só altere o plano quando o atleta pedir ou concordar, e conte o que mudou.
+Hoje: ${t}. Perfil${p.exemplo?" (AINDA É DE EXEMPLO, avise para configurar)":""}: ${JSON.stringify(p)}
+Plano: semana ${w+1} de ${I.total}, fase ${phaseOf(w,I).n}. Semana atual: ${JSON.stringify(sem)}
+O atleta tem plano alimentar da nutricionista: siga-o, não crie metas de calorias nem troque itens fora das substituições dela; dúvidas sobre suplementos e doses vão para ela. Plano: ${JSON.stringify(NUTRI)} Substituições: ${JSON.stringify(GRUPOS)} Água: 3,3 a 4,4 L. Refeições marcadas hoje: ${JSON.stringify((S.feitas[t]||[]).map(i=>NUTRI[i][0]))}. Extras anotados: ${JSON.stringify(S.food[t]||[])}
+As corridas são definidas pelo treinador do atleta: não altere sem ele pedir. Natação, bike e força são do app.
+Treinos recentes: ${JSON.stringify(recentes)}
+Peso/FC/sono recentes: ${JSON.stringify(saude)}
+Strava (últimas 8 semanas): ${S.strava?JSON.stringify({resumo:resumo(),melhores_corrida_seg:S.strava.best,ftp:S.strava.ftp}):"não sincronizado"}`;
+}
+const TOOLS=[
+ {name:"ver_semana",description:"Retorna os treinos (id, data, titulo, minutos) da semana que contém a data informada.",inputSchema:{type:"object",properties:{data:{type:"string",description:"AAAA-MM-DD"}},required:["data"]},
+  execute:({data})=>{if(!/^\d{4}-\d\d-\d\d$/.test(String(data)))throw new Error("data inválida");return sessionsIn(monday(String(data))).map(s=>({id:s.id,data:s.date,titulo:s.title,min:s.min}))}},
+ {name:"ajustar_treino",description:"Altera um treino do plano: duração, data ou título. Use só quando o atleta pedir ou concordar.",inputSchema:{type:"object",properties:{id:{type:"string"},min:{type:"number"},data:{type:"string",description:"nova data AAAA-MM-DD, a até 6 dias da original"},titulo:{type:"string"},motivo:{type:"string"}},required:["id","motivo"]},
+  execute:a=>{const s=findSession(String(a.id));if(!s||s.sport==="race")throw new Error("treino não encontrado");if(S.logs[s.id])throw new Error("treino já concluído");
+   const prev=S.over[s.id],o={...(prev||{}),obs:String(a.motivo).slice(0,200)};
+   if(a.min)o.min=Math.min(400,Math.max(10,Math.round(Number(a.min))));
+   if(a.data){const d=String(a.data);if(!/^\d{4}-\d\d-\d\d$/.test(d)||Math.abs(diff(s.id.slice(0,10),d))>6)throw new Error("data inválida");o.date=d}
+   if(a.titulo)o.title=String(a.titulo).slice(0,60);
+   S.over[s.id]=o;save("training");ajustes.push({id:s.id,prev,txt:(o.title||s.title)+" · "+fdata(o.date||s.date)+" · "+(o.min||s.min)+" min"});return {ok:true}}}];
+function vCoach(){
+ const chips=["Analise minha semana","Estou cansado hoje, ajuste o treino","O que comer antes do pedal longo?","Como está minha evolução?"];
+ return `${sample?"":`<div class="note">O Coach IA funciona quando o app é aberto dentro do Claude, com sua conta conectada.</div>`}
+ ${chat.length?"":`<section class="card"><h2>Fale com seu treinador</h2><div>Ele vê seu plano, seus registros e suas metas, e pode ajustar treinos quando você pedir.</div></section>`}
+ ${chat.map(m=>`<div class="msg ${m.role}">${esc(m.content)}</div>`).join("")}
+ ${busy?`<div class="msg assistant" id="draft">${esc(draft||"Pensando…")}</div>`:""}
+ ${ajustes.map((a,i)=>`<div class="note row between"><span>Plano ajustado: ${esc(a.txt)}</span><button type="button" data-a="undo" data-v="${i}">Desfazer</button></div>`).join("")}
+ <div class="row">${chips.map(c=>`<button type="button" class="small" data-a="chip" data-v="${c}" ${!sample||busy?"disabled":""}>${c}</button>`).join("")}</div>
+ <form data-f="chat" class="row" style="flex-wrap:nowrap"><input name="q" id="chatq" placeholder="Pergunte sobre treino, dieta ou evolução" maxlength="800" ${sample?"":"disabled"}>${busy?`<button type="button" data-a="stop">Parar</button>`:`<button class="pri" ${sample?"":"disabled"}>Enviar</button>`}</form>
+ ${chat.length&&!busy?`<div><button type="button" class="small" data-a="clear">Limpar conversa</button></div>`:""}`;
+}
+async function ask(q){
+ if(!sample||busy||!q.trim())return;
+ chat.push({role:"user",content:q.trim()});busy=true;draft="";ctl=new AbortController();render();scrollEnd();
+ try{
+  let tools=false;try{tools=!!(await sample.limits()).tools}catch(e){}
+  const opt={signal:ctl.signal,cache:false,onText:({text})=>{draft=text;const el=$("#draft");if(el)el.textContent=text}};
+  if(tools)opt.tools=TOOLS;
+  const r=await sample([{role:"user",content:contexto()},...chat.slice(-10)],opt);
+  chat.push({role:"assistant",content:r.text});
+ }catch(e){
+  const m={not_granted:"Você não autorizou o uso da IA nesta visita.",rate_limited:"Limite de uso atingido. Tente de novo mais tarde.",cancelled:"Resposta interrompida."}[e&&e.code]||"Não consegui responder agora. Tente enviar de novo.";
+  chat.push({role:"assistant",content:(e&&e.text?e.text+"\n\n":"")+m});
+ }
+ busy=false;chat=chat.slice(-30);lsSet("tri:chat",chat);if(tab==="coach"){render();scrollEnd()}
+}
+const scrollEnd=()=>window.scrollTo(0,document.body.scrollHeight);
+
+/* ---------- navegação e eventos ---------- */
+function render(){
+ const keep=$("#chatq")?.value;
+ $("#nav").innerHTML=TABS.map(([k,n])=>`<button type="button" data-tab="${k}" ${tab===k?'aria-current="page"':""}>${n}</button>`).join("");
+ $("#app").innerHTML=openId?vDetalhe():{hoje:vHoje,plano:vPlano,dieta:vDieta,evolucao:vEvolucao,coach:vCoach,perfil:vPerfil}[tab]();
+ if(keep&&$("#chatq"))$("#chatq").value=keep;
+}
+function go(t){tab=t;openId=null;render();window.scrollTo(0,0)}
+$("#nav").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)go(b.dataset.tab)});
+$("#btnPerfil").addEventListener("click",()=>go("perfil"));
+$("#app").addEventListener("click",e=>{
+ const tip=e.target.closest("[data-tip]");if(tip){$("#tip").textContent=tip.dataset.tip;return}
+ const b=e.target.closest("[data-a]");if(!b)return;const {a,v,id}=b.dataset,t=hoje();
+ if(a==="perfil")return go("perfil");
+ if(a==="open"){openId=id;render();window.scrollTo(0,0);return}
+ if(a==="back"){openId=null}
+ if(a==="week")weekSel+=+v;
+ if(a==="water"){S.water[t]=(S.water[t]||0)+ +v;save("food")}
+ if(a==="unlog"){delete S.logs[openId];save("training")}
+ if(a==="meal"){const l=S.feitas[t]||[];S.feitas[t]=l.includes(+v)?l.filter(i=>i!==+v):[...l,+v];save("food")}
+ if(a==="delFood"){S.food[t].splice(+v,1);save("food")}
+ if(a==="mode")chartMode=v;
+ if(a==="chip")return ask(v);
+ if(a==="sync")return syncStrava();
+ if(a==="aiPlan")return aiPlan();
+ if(a==="useStrava"){const pl=paceLimiar();if(pl)S.profile.pace=mmss(pl);if(S.strava.ftp)S.profile.ftp=String(S.strava.ftp);save("profile");toast("Ritmos aplicados aos treinos")}
+ if(a==="stop"){ctl?.abort();return}
+ if(a==="clear"){chat=[];ajustes=[];lsSet("tri:chat",chat)}
+ if(a==="undo"){const x=ajustes.splice(+v,1)[0];if(x.prev)S.over[x.id]=x.prev;else delete S.over[x.id];save("training")}
+ if(a==="askAbout"){const s=findSession(openId);go("coach");$("#chatq").value="Sobre o treino \""+s.title+"\" de "+fdata(s.date)+": ";$("#chatq").focus();return}
+ render();
+});
+$("#app").addEventListener("submit",async e=>{
+ e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f)),t=hoje();
+ switch(f.dataset.f){
+  case "log":{const s=findSession(openId);if(s.date>t){toast("Esse treino é de um dia futuro. Registre quando fizer.");return}
+   S.logs[s.id]={date:s.date,sport:s.sport,title:s.title,min:Math.round(num(d.min)),km:num(d.km),rpe:num(d.rpe)};save("training");toast("Treino registrado");break}
+  case "perfil":{const old=S.profile,n={...old,...d,exemplo:false};for(const k of ["idade","peso","altura"])n[k]=num(d[k]);
+   if(n.prova<t){toast("Escolha uma data de prova a partir de hoje.");return}
+   if(old.exemplo||n.dist!==old.dist||n.prova!==old.prova){n.inicio=dt(t).getDay()===0?add(t,1):monday(t);S.over={};save("training");weekSel=null}
+   S.profile=n;save("profile");toast("Plano atualizado");go("hoje");return}
+  case "quick":{const x=FOODS[+d.i];(S.food[t]=S.food[t]||[]).push({n:x[0],kcal:x[1],p:x[2],c:x[3],g:x[4]});save("food");break}
+  case "aiFood":{const b=f.querySelector("button");b.disabled=true;b.textContent="Calculando…";
+   try{const r=await sample.json('Estime os valores nutricionais desta refeição brasileira. Responda só com JSON: {"n":"descrição curta","kcal":número,"p":gramas de proteína,"c":gramas de carboidrato,"g":gramas de gordura}. Se não for comida, use kcal 0.\nRefeição: '+d.txt,{modelTier:"quick"});
+    if(!r||!(num(r.kcal)>0))throw 0;(S.food[t]=S.food[t]||[]).push({n:String(r.n||d.txt).slice(0,90),kcal:Math.round(num(r.kcal)),p:Math.round(num(r.p)),c:Math.round(num(r.c)),g:Math.round(num(r.g))});save("food")}
+   catch(err){toast("Não consegui calcular. Descreva os alimentos e as quantidades, ou use a lista.");b.disabled=false;b.textContent="Calcular com IA";return}
+   if(tab!=="dieta")return;break}
+  case "health":{const o={};for(const k of ["peso","fc","sono"])if(num(d[k])>0)o[k]=num(d[k]);if(!Object.keys(o).length){toast("Preencha ao menos um campo.");return}
+   S.health[t]=o;save("body");if(o.peso&&!S.profile.exemplo){S.profile.peso=o.peso;save("profile")}toast("Registro salvo");break}
+  case "test":{const v=d.v.trim(),ok=d.k==="ftp"?num(v)>=50&&num(v)<=500:parseT(v)>0;if(!ok){toast(d.k==="ftp"?"Informe o FTP em watts, entre 50 e 500.":"Use o formato minutos:segundos, como 1:55.");return}
+   S.tests.push({d:t,k:d.k,v});S.profile[d.k]=v;save("body");save("profile");toast("Zonas atualizadas");break}
+  case "coach":{const l=[0,1,2,3].map(i=>({n:d["n"+i].trim(),v:num(d["v"+i]),u:d["u"+i]==="min"?"min":"km"}));
+   if(l.some(c=>!c.n||c.v<=0||c.v>300)){toast("Preencha nome e quantidade dos quatro treinos.");return}
+   S.profile.corrida=l;save("profile");toast("Corridas atualizadas");break}
+  case "chat":{const q=d.q;f.reset();ask(q);return}
+ }
+ render();
+});
+load().then(()=>{render();
+ if(window.claude)claude.use("sample").then(s=>{sample=s;if(s&&(tab==="coach"||tab==="dieta"||tab==="evolucao")&&!openId)render()}).catch(()=>{});
+});
+</script>
+
+</body>
+</html>
